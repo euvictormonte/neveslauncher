@@ -2,7 +2,7 @@
 
 </p>
 
-Um launcher para Windows voltado a projetos de jogos desenvolvidos pela comunidade. Ele lista projetos disponíveis no [VIPortLive](https://viportlive.com), baixa e compila os projetos usando Git e Cargo, e permite executá-los utilizando **os arquivos do jogo que você já possui**.
+Um launcher para Windows e Linux voltado a projetos de jogos desenvolvidos pela comunidade. Ele lista projetos disponíveis no [VIPortLive](https://viportlive.com), baixa e compila os projetos usando Git e Cargo, e permite executá-los utilizando **os arquivos do jogo que você já possui**.
 
 [Biblioteca do Neves Launcher: versões recomendadas, filtros e visão geral de um projeto]<img width="1690" height="1155" alt="image" src="https://github.com/user-attachments/assets/869b729d-ddaa-4c90-adbb-dcf307f99dd5" />
 
@@ -51,7 +51,7 @@ Mesmo assim, mecanismos de análise por aprendizado de máquina, como o Trapmine
 - **Biblioteca.** Reúne projetos do VIPortLive, seus próprios repositórios Git e arquivos ZIP pré-compilados. Cada projeto exibe a taxa de quadros informada, as placas de vídeo para as quais foi desenvolvido e se foi verificado. Projetos removidos do VIPortLive ficam ocultos por padrão, mas podem ser exibidos e abrem a página correspondente no VIPortLive.
 - **Avisos de compatibilidade.** O launcher identifica sua placa de vídeo, memória RAM e processador e compara essas informações com os requisitos relatados pelo autor de cada versão. Se uma versão não for compatível com seu computador, um aviso será exibido. Esses dados representam o desempenho observado pelo autor, não requisitos mínimos oficiais. Você também pode definir manualmente a quantidade de RAM e memória de vídeo em *Avançado: especificações do PC*. Não há uma lista de versões recomendadas, pois esses projetos são recentes demais para que seus relatórios possam ser usados em um ranking confiável.
 - **Filtros e ordenação.** Organize os projetos por nome, taxa de quadros, estrelas ou data dos commits. Filtre por categoria e placa de vídeo.
-- **Configuração de ferramentas.** Detecta Git, Rust e as ferramentas de compilação C++. Caso estejam faltando, pode instalá-las usando winget (o Windows solicitará sua autorização).
+- **Configuração de ferramentas.** Detecta Git, Rust e as ferramentas de compilação C++. Caso estejam faltando, pode instalá-las usando winget (o Windows solicitará sua autorização) ou, no Linux, o gerenciador de pacotes do sistema e o rustup.
 - **Instalar, atualizar e jogar.** Depois de baixados e compilados, os projetos ficam armazenados no computador. Durante as atualizações, alterações locais ainda não commitadas são salvas em um arquivo de patch, a versão anterior é mantida para permitir uma restauração com um clique e um aviso é exibido antes do processo.
 - **Correção de problemas conhecidos.** Antes de iniciar o jogo, e também pela aba Atividade, o launcher verifica as notas do projeto e a build em busca de problemas conhecidos e corrige o que for possível. Arquivos do Agility SDK são baixados do pacote NuGet da Microsoft e verificados com hashes SHA-256 previamente definidos. Arquivos ausentes são procurados, ferramentas são instaladas, caches são limpos e configurações gráficas são reduzidas após falhas por falta de memória ou erros de perda de dispositivo gráfico. Todas as correções são verificadas novamente após serem aplicadas.
 - **Reportar um problema.** Após uma tarefa falhar, um clique abre uma issue no GitHub com o log preenchido. Nomes e caminhos são removidos antes disso. Nenhuma informação é enviada até você clicar em Submit no GitHub.
@@ -71,17 +71,28 @@ Mesmo assim, mecanismos de análise por aprendizado de máquina, como o Trapmine
 
 ## Requisitos
 
-- Windows 10 ou 11, 64 bits
-- WebView2, incluído no Windows 10 e 11 (o instalador fará o download caso necessário)
+- Windows 10 ou 11, 64 bits, com WebView2 (incluído no Windows 10 e 11; o instalador fará o download caso necessário)
+- ou Linux x86-64 com WebKitGTK 4.1 (Fedora, Ubuntu 22.04+, Debian 12+, Arch e openSUSE já o incluem)
 - Sua própria cópia de qualquer jogo exigido pelo projeto
 - Para compilar projetos Rust: Git, Rust e as ferramentas de compilação C++ (o Neves Launcher pode instalá-las)
+
+## Linux
+
+Baixe o AppImage, o `.deb` ou o `.rpm` na página de [Releases](https://github.com/euvictormonte/vicelauncher/releases/latest). O AppImage se atualiza sozinho, como o `.exe` do Windows; o `.deb` e o `.rpm` são atualizados pelos pacotes do sistema.
+
+- **Ferramentas de compilação.** *Instalar ferramentas ausentes* instala Git, gcc e clang/lld/llvm com o gerenciador de pacotes (dnf, apt, pacman ou zypper) por meio do `pkexec`, que pede a sua senha, e depois o Rust com o rustup, o alvo `x86_64-pc-windows-msvc` e o `cargo-xwin`, apenas para o seu usuário.
+- **Builds.** Projetos que suportam Linux são compilados nativamente (o programa é `victory`, sem `.exe`). Projetos feitos só para Windows (a maioria dos ports do VIctory) são compilados para Windows com o `cargo-xwin` e executados pelo Wine ou Proton.
+- **Programas do Windows.** Um `.exe` (build cruzada, ZIP pré-compilado ou executável já no PC) roda pelo `umu-run`, pelo Wine ou pelo Proton instalado pelo Steam (o GE-Proton primeiro), em um prefixo dentro da pasta de instalação. Defina `NEVES_WINE` para usar outro executor.
+- **Arquivos do jogo.** *Localizar* procura na pasta pessoal, em `steamapps/common` do Steam, em `~/Games` e nos discos montados em `/mnt`, `/media` e `/run/media`.
+- **Especificações.** A placa de vídeo vem de `/sys/class/drm` e do `lspci` (memória de vídeo pelo driver amdgpu ou pelo `nvidia-smi`); a memória e o processador, de `/proc`.
+- **Indisponível no Linux.** A verificação do D3D12 Agility SDK para builds nativas, a tela cheia sem bordas e o efeito de vidro da janela.
 
 ## Pastas e armazenamento de dados
 
 | Caminho | Conteúdo |
 |---|---|
-| `%LOCALAPPDATA%\Neves Launcher` | Repositórios, builds, caches de shaders, saves, perfis (`data`), versões anteriores, patches e logs. O local de instalação pode ser alterado nas configurações. |
-| `%APPDATA%\Neves Launcher\settings.json` | Arquivo de configurações |
+| `%LOCALAPPDATA%\Neves Launcher` (Linux: `~/.local/share/Neves Launcher`) | Repositórios, builds, caches de shaders, saves, perfis (`data`), versões anteriores, patches e logs. O local de instalação pode ser alterado nas configurações. |
+| `%APPDATA%\Neves Launcher\settings.json` (Linux: `~/.local/share/Neves Launcher/settings.json`) | Arquivo de configurações |
 
 Os saves ficam armazenados em `data` e nunca são modificados durante atualizações, restaurações de versões anteriores ou limpeza de cache.
 
@@ -99,6 +110,8 @@ Arquivos gerados:
 
 - `src-tauri\target\release\Neves Launcher.exe`
 - `src-tauri\target\release\bundle\nsis\Neves Launcher_<version>_x64-setup.exe`
+
+No Linux, instale antes os arquivos de desenvolvimento do WebKitGTK (Fedora: `sudo dnf install webkit2gtk4.1-devel libsoup3-devel openssl-devel librsvg2-devel`; Ubuntu e Debian: `sudo apt install libwebkit2gtk-4.1-dev librsvg2-dev libssl-dev patchelf`). Depois, `pnpm tauri build` gera `src-tauri/target/release/bundle/appimage/*.AppImage`, `deb/*.deb` e `rpm/*.rpm`.
 
 ### Executando as mesmas verificações do CI
 
